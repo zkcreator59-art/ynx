@@ -1,0 +1,29 @@
+name: Build YNX
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: Expand-Archive YNX-project.zip -DestinationPath app
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install
+        working-directory: app
+      - run: npm run tauri build
+        working-directory: app
+      - uses: actions/upload-artifact@v6
+        with:
+          name: YNX-windows
+          path: |
+            app/src-tauri/target/release/ynx.exe
+            app/src-tauri/target/release/bundle/nsis/*.exe
+            app/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
